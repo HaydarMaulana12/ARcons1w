@@ -1,0 +1,21 @@
+# Unity (dibuat ulang otomatis)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/.vs/
+*.csproj
+*.sln
+*.slnx
+*.apk
+*.aab
+# cadangan & alat cek lokal
+*.bak
+*.bak2
+arcons_check.*
+# rahasia
+*.keystore
+*.jks
