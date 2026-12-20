@@ -144,7 +144,7 @@ public class AppUI : MonoBehaviour
 
         var root = doc.rootVisualElement;
         root.style.overflow = Overflow.Hidden;
-        fReg = Resources.Load<Font>("Fonts/Jost-Regular"); fBold = Resources.Load<Font>("Fonts/Jost-Bold");
+        fReg = Resources.Load<Font>("Fonts/Jost-Regular"); fBold = Resources.Load<Font>("Fonts/Jost-Bold"); fLight = Resources.Load<Font>("Fonts/Jost-Light");
         if (fReg != null) root.style.unityFont = fReg;
 
         bgLayer = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -410,11 +410,12 @@ public class AppUI : MonoBehaviour
                 AnimMs(dot, 0.9f, EasingMode.EaseInOutSine, "scale");
                 dot.schedule.Execute(() => { big = !big; dot.style.scale = new Scale(big ? new Vector3(1.3f, 1.3f, 1f) : Vector3.one); }).Every(900);
             }
+            dot.style.translate = new Translate(0, 1.5f);   // kotak teks Jost lebih rendah dari tengah glyph
             item.Add(dot);
 
             string txt = !on ? n.ToString() : $"{n} {names[i]}";
-            var lb = L(txt, 11.5f, on, on ? cWhite : cMuted);
-            lb.style.marginBottom = 0; lb.style.marginLeft = 4; lb.pickingMode = PickingMode.Ignore; lb.style.whiteSpace = WhiteSpace.NoWrap;
+            var lb = L(txt, 12f, on, on ? cWhite : cMuted);
+            lb.style.marginBottom = 0; lb.style.marginLeft = 6; lb.style.letterSpacing = on ? 0.3f : 0f; lb.pickingMode = PickingMode.Ignore; lb.style.whiteSpace = WhiteSpace.NoWrap;
             item.Add(lb);
             r.Add(item);
         }
@@ -1264,15 +1265,15 @@ public class AppUI : MonoBehaviour
         topLeft.style.position = Position.Absolute;
         if (isPortrait) { topLeft.style.left = 12; topLeft.style.right = 12; topLeft.style.top = 96; }
         else { topLeft.style.left = 68; topLeft.style.top = 12; topLeft.style.maxWidth = 320; }
-        Pad(topLeft, 10, 7);
+        Pad(topLeft, 14, 10);
         var nameRow = Row();
-        nameRow.Add(L(cur.name, 14, true, cWhite));
+        nameRow.Add(L(cur.name, 16, true, cWhite));
         if (cur.isExample) { var ch = Chip("CONTOH"); ch.style.marginLeft = 8; nameRow.Add(ch); }
         topLeft.Add(nameRow);
-        vSubTitle = L("Menyiapkan kamera AR...", 11, false, cBlueSoft);
+        vSubTitle = L("Menyiapkan kamera AR...", 12, false, cBlueSoft); vSubTitle.style.marginTop = 2;
         topLeft.Add(vSubTitle);
         if (!cur.published)
-            topLeft.Add(L("Belum dikalibrasi & publish: hanya untuk uji.", 11, true, cYellow));
+            { var w0 = L("Belum dikalibrasi & publish: hanya untuk uji.", 12, false, cYellow); w0.style.marginTop = 6; w0.style.marginBottom = 0; topLeft.Add(w0); }
         if (localizer == null)
             topLeft.Add(L("SiteLocalizer tidak ditemukan di scene.", 11, true, cOrange));
         app.Add(topLeft);
@@ -1282,16 +1283,18 @@ public class AppUI : MonoBehaviour
         accCard.style.position = Position.Absolute;
         accCard.style.right = 12; accCard.style.top = 12;
         if (isPortrait) accCard.style.left = 68; else accCard.style.width = 290;
-        Pad(accCard, 12, 8);
-        accCard.Add(L("Akurasi saat ini · Ta " + Fmt(cur.toleranceMm, 1) + " mm", 11, false, cMuted));
+        Pad(accCard, 14, 10);
+        var accHead = Row(); accHead.style.justifyContent = Justify.SpaceBetween; accHead.style.marginBottom = 4;
+        accHead.Add(Cap("Akurasi saat ini")); accHead.Add(L("Ta " + Fmt(cur.toleranceMm, 1) + " mm", 12, true, cMuted));
+        accHead.ElementAt(1).style.marginBottom = 0;
+        accCard.Add(accHead);
         var valRow = Row();
         valRow.style.alignItems = Align.FlexEnd;
         valRow.style.justifyContent = Justify.SpaceBetween; valRow.style.flexWrap = Wrap.Wrap;
         var numRow = Row(); numRow.style.alignItems = Align.FlexEnd;
-        vAccVal = L("–", isPortrait ? 40 : 48, true, cWhite);
-        vAccVal.style.marginBottom = 0;
+        vAccVal = Num("–", isPortrait ? 40 : 48, cWhite);
         var unit = L(" mm", 16, true, cMuted);
-        unit.style.marginBottom = 6;
+        unit.style.marginBottom = 9; unit.style.marginLeft = 2;
         numRow.Add(vAccVal); numRow.Add(unit);
         valRow.Add(numRow);
 
@@ -1299,7 +1302,7 @@ public class AppUI : MonoBehaviour
         vAccBadge = new VisualElement();
         vAccBadge.style.backgroundColor = cTrack; Radius(vAccBadge, 8); Pad(vAccBadge, 10, 5);
         vAccBadge.style.marginBottom = 6;
-        vAccLabel = L("Belum terkunci", 14, true, cWhite);
+        vAccLabel = L("Belum terkunci", 13, true, cWhite); vAccLabel.style.letterSpacing = 0.4f;
         vAccLabel.style.marginBottom = 0;
         vAccBadge.Add(vAccLabel);
         valRow.Add(vAccBadge);
@@ -1315,7 +1318,7 @@ public class AppUI : MonoBehaviour
         accCard.Add(accTrack);
 
         vAccHint = L("", 12, false, cMuted);
-        vAccHint.style.marginBottom = 0;
+        vAccHint.style.marginBottom = 0; vAccHint.style.marginTop = 4;
         accCard.Add(vAccHint);
         app.Add(accCard);
 
@@ -1356,7 +1359,7 @@ public class AppUI : MonoBehaviour
 
         // Mode tampilan (persis 3 mode asli)
         var modes = Row();
-        modes.style.flexShrink = 1; modes.style.minWidth = 0;
+        modes.style.flexShrink = 1; modes.style.minWidth = 0; if (!isPortrait) modes.style.width = 372;
         modes.style.backgroundColor = cGlassRow; Radius(modes, 10); Pad(modes, 3, 3);
         if (isPortrait) modes.style.marginBottom = 6;
         vModeButtons.Clear();
@@ -1366,8 +1369,8 @@ public class AppUI : MonoBehaviour
             var b = RectBtn(mode, () => { viewMode = mode; ApplyMode(); RefreshModeButtons(); }, cGlassRow, cWhite, cBorder, -1, 28);
             b.userData = mode;
             b.style.fontSize = 12;
-            if (isPortrait) { b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.paddingLeft = 4; b.style.paddingRight = 4; }
-            b.style.marginRight = mode == "Bangunan jadi" ? 0 : 2; b.style.whiteSpace = WhiteSpace.NoWrap; b.style.flexShrink = 1; b.style.minWidth = 0; b.style.paddingLeft = 8; b.style.paddingRight = 8;
+            b.style.flexGrow = 1; b.style.flexBasis = 0;
+            b.style.marginRight = mode == "Bangunan jadi" ? 0 : 2; b.style.whiteSpace = WhiteSpace.NoWrap; b.style.flexShrink = 1; b.style.minWidth = 0; b.style.paddingLeft = 6; b.style.paddingRight = 6;
             vModeButtons.Add(b);
             modes.Add(b);
         }
@@ -1379,7 +1382,7 @@ public class AppUI : MonoBehaviour
         progWrap.style.flexGrow = 1; progWrap.style.flexShrink = 1; progWrap.style.minWidth = 120;
         if (!isPortrait) progWrap.style.marginLeft = 10;
         var progLabel = L($"Progres {progressPct:0}%", 12, false, cMuted);
-        progLabel.style.width = 92; progLabel.style.marginBottom = 0;
+        progLabel.style.width = 96; progLabel.style.marginBottom = 0; progLabel.style.unityTextAlign = TextAnchor.MiddleLeft;
         var slider = new Slider(0f, 100f) { value = progressPct };
         slider.style.flexGrow = 1;
         var sliderFill = StyleSlider(slider, progressPct);
@@ -1421,7 +1424,7 @@ public class AppUI : MonoBehaviour
             bool show = vDetailBox.style.display.value == DisplayStyle.None;
             vDetailBox.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             if (show && localizer != null) vDetail.text = localizer.MarkerSummary();
-        }, Color.clear, cMuted, Color.clear, isPortrait ? -1 : 150, 48);
+        }, Color.clear, cMuted, cBorder, isPortrait ? -1 : 150, 48);
 
         var actRow = Row(); actRow.style.marginTop = 4;
         if (isPortrait) { detail.style.flexGrow = 1; detail.style.flexBasis = 0; vLockNow.style.flexGrow = 2; vLockNow.style.flexBasis = 0; vLockNow.style.marginLeft = 6; }
@@ -1431,7 +1434,7 @@ public class AppUI : MonoBehaviour
         fsBtn.style.flexDirection = FlexDirection.Row; fsBtn.style.alignItems = Align.Center; fsBtn.style.justifyContent = Justify.Center;
         // ikon + label sebagai anak terpisah (teks bawaan Button digambar di tengah dan menimpa ikon)
         var fsIc = new ArIcon(IconKind.Expand, 16, cMuted); fsIc.style.marginRight = 8;
-        var fsTx = L("Layar penuh", 12, false, cMuted); fsTx.style.marginBottom = 0; fsTx.pickingMode = PickingMode.Ignore;
+        var fsTx = L("Layar penuh", 13, true, cMuted); fsTx.style.marginBottom = 0; fsTx.pickingMode = PickingMode.Ignore;
         fsBtn.Add(fsIc); fsBtn.Add(fsTx);
         if (isPortrait) { fsBtn.style.flexGrow = 1; fsBtn.style.flexBasis = 0; fsBtn.style.marginRight = 6; }
         actRow.Add(fsBtn); actRow.Add(detail); actRow.Add(vLockNow);
@@ -1686,16 +1689,16 @@ public class AppUI : MonoBehaviour
         sumCard.style.marginBottom = 10;
 
         // lencana PASS/FAIL besar (kata + warna) + lencana CONTOH bila data contoh
-        var vRow = Row(); vRow.style.alignItems = Align.Center; vRow.style.marginBottom = 4;
+        var vRow = Row(); vRow.style.alignItems = Align.Center; vRow.style.marginBottom = 8;
         var verdictBadge = new VisualElement();
-        Radius(verdictBadge, 10); Pad(verdictBadge, 18, 8);
+        Radius(verdictBadge, 8); Pad(verdictBadge, 14, 6);
         verdictBadge.style.backgroundColor = cTrack;
-        var verdict = L("", 26, true, cWhite); verdict.style.marginBottom = 0;
+        var verdict = L("", 18, true, cWhite); verdict.style.marginBottom = 0; verdict.style.letterSpacing = 1.5f;
         verdictBadge.Add(verdict);
         vRow.Add(verdictBadge);
         if (cur.isExample) { var ch = Chip("CONTOH"); ch.style.marginLeft = 10; vRow.Add(ch); }
         sumCard.Add(vRow);
-        var verdictNote = L("", 12, false, cMuted); verdictNote.style.marginBottom = 8;
+        var verdictNote = L("", 12, false, cMuted); verdictNote.style.marginBottom = 16;
         sumCard.Add(verdictNote);
         if (cur.isExample)
         {
@@ -1706,7 +1709,7 @@ public class AppUI : MonoBehaviour
 
         var bigRow = Row();
         bigRow.style.justifyContent = Justify.SpaceBetween;
-        bigRow.style.marginBottom = 8;
+        bigRow.style.marginBottom = 16;
         var numTotal = BigStat(bigRow, "0", "dicek", cWhite);
         var numPass  = BigStat(bigRow, "0", "lolos Ta", cLime);
         var numFail  = BigStat(bigRow, "0", "melebihi", cOrange);
@@ -1716,24 +1719,25 @@ public class AppUI : MonoBehaviour
         var ratioBar = Row();
         ratioBar.style.height = 3; ratioBar.style.backgroundColor = cTrack; Radius(ratioBar, 3);
         ratioBar.style.overflow = Overflow.Hidden;
-        ratioBar.style.marginBottom = 10;
+        ratioBar.style.marginBottom = 24;
         var barPass = new VisualElement(); barPass.style.height = 3; barPass.style.backgroundColor = cBlue;
         var barFail = new VisualElement(); barFail.style.height = 3; barFail.style.backgroundColor = cOrange;
         ratioBar.Add(barPass); ratioBar.Add(barFail);
         sumCard.Add(ratioBar);
 
         // statistik lengkap galat (jarak 2D per titik): n, rata-rata, SD, maks, RMSE, Ta
-        var grid = Row(); grid.style.flexWrap = Wrap.Wrap; grid.style.marginBottom = 6;
+        var grid = Row(); grid.style.flexWrap = Wrap.Wrap; grid.style.marginBottom = 8;
+        var statVals = new List<Label>();
         Label StatCell(string name)
         {
-            var c = new VisualElement(); c.style.width = Length.Percent(33.3f); c.style.marginBottom = 8;
-            c.Add(L(name, 11, false, cMuted));
-            var v = L("–", 18, true, cWhite); v.style.marginBottom = 0;
+            var c = new VisualElement(); c.style.width = Length.Percent(33.3f); c.style.marginBottom = 16;
+            c.Add(Cap(name)); c.ElementAt(0).style.marginBottom = 4;
+            var v = Num("–", 22, cDim); statVals.Add(v);
             c.Add(v); grid.Add(c);
             return v;
         }
-        var sN = StatCell("n titik"); var sMean = StatCell("Rata-rata (mm)"); var sSd = StatCell("SD (mm)");
-        var sMax = StatCell("Maks (mm)"); var sRmse = StatCell("RMSE (mm)"); var sTa = StatCell("Ta (mm)");
+        var sN = StatCell("n titik"); var sMean = StatCell("Rata-rata · mm"); var sSd = StatCell("SD · mm");
+        var sMax = StatCell("Maks · mm"); var sRmse = StatCell("RMSE · mm"); var sTa = StatCell("Ta · mm");
         sumCard.Add(grid);
 
         // bar "Maks X mm dari Ta Y mm": garis putih = batas Ta
@@ -1814,7 +1818,7 @@ public class AppUI : MonoBehaviour
 
         float wInfo = isPortrait ? 64 : 76, wIn = isPortrait ? 62 : 70;
         var hdr = Row();
-        hdr.style.marginBottom = 8; Pad(hdr, 10, 0);
+        hdr.style.marginBottom = 8; Pad(hdr, 10, 0); hdr.style.paddingBottom = 4;
         hdr.Add(Cell("TITIK", wInfo + 28, true));
         hdr.Add(Cell("X UKUR", wIn, true));
         hdr.Add(Cell("Y UKUR", wIn, true));
@@ -1846,8 +1850,8 @@ public class AppUI : MonoBehaviour
 
             var ptInfo = new VisualElement();
             ptInfo.style.width = wInfo;
-            var idL = L($"Titik {p.id}", 11, true, cWhite); idL.style.marginBottom = 0;
-            var renL = L($"{Fmt(p.x, 2)} · {Fmt(p.y, 2)}", 9, false, cMuted); renL.style.marginBottom = 0;
+            var idL = L($"Titik {p.id}", 13, true, cWhite); idL.style.marginBottom = 2;
+            var renL = L($"{Fmt(p.x, 2)} · {Fmt(p.y, 2)}", 11, false, cMuted); renL.style.marginBottom = 0;
             ptInfo.Add(idL); ptInfo.Add(renL);
             row.Add(ptInfo);
 
@@ -1855,8 +1859,8 @@ public class AppUI : MonoBehaviour
             row.Add(OptNumField(m.filled, m.xM, (has, v) => { hasX = has; m.xM = v; m.filled = hasX && hasY; RefreshVerify(); }, wIn));
             row.Add(OptNumField(m.filled, m.yM, (has, v) => { hasY = has; m.yM = v; m.filled = hasX && hasY; RefreshVerify(); }, wIn));
 
-            var d = L("–", 12, true, cMuted);
-            d.style.flexGrow = 1; d.style.unityTextAlign = TextAnchor.MiddleRight; d.style.marginBottom = 0; d.style.marginRight = 2;
+            var d = L("–", 13, true, cDim);
+            d.style.flexGrow = 1; d.style.unityTextAlign = TextAnchor.MiddleRight; d.style.marginBottom = 0; d.style.marginRight = 0;
             dLabels.Add(d);
             row.Add(d);
             sc.Add(row);
@@ -1900,6 +1904,7 @@ public class AppUI : MonoBehaviour
             sN.text = s.n.ToString(CultureInfo.InvariantCulture);
             sMean.text = Fmt(s.meanMm, 1); sSd.text = Fmt(s.sdMm, 1);
             sMax.text = Fmt(s.maxMm, 1); sRmse.text = Fmt(s.rmseMm, 1); sTa.text = Fmt(s.taMm, 1);
+            foreach (var sv in statVals) sv.style.color = sv.text == "–" ? cDim : cWhite;
 
             if (s.n == 0)
             {
@@ -1933,18 +1938,35 @@ public class AppUI : MonoBehaviour
         return c;
     }
 
-    static Font fReg, fBold;
+    static Font fReg, fBold, fLight;
     static Label L(string t, float size = 12.5f, bool bold = false, Color? color = null)
     {
         var l = new Label(t);
         if (bold && fBold != null) l.style.unityFont = fBold;
-        size = size < 11f ? 11f : (size > 11f && size < 12f ? 12f : size);   // keterbacaan: label >= 11, isi >= 12
+        size = size < 10f ? 10f : (size > 11f && size < 12f ? 12f : size);   // keterbacaan: label >= 11, isi >= 12
         l.style.fontSize = size;
         l.style.color = color ?? cWhite;
         l.style.unityFontStyleAndWeight = bold && fBold == null ? FontStyle.Bold : FontStyle.Normal;
         l.style.whiteSpace = WhiteSpace.Normal;
         l.style.marginBottom = 2;
         l.style.paddingLeft = 0; l.style.paddingRight = 0; l.style.paddingTop = 0; l.style.paddingBottom = 0;
+        return l;
+    }
+
+    // Angka besar: Jost Light (kontras dengan label Bold). ponytail: tanpa file Light -> Regular.
+    static Label Num(string t, float size, Color? color = null)
+    {
+        var l = L(t, size, false, color);
+        if (fLight != null) l.style.unityFont = fLight;
+        l.style.marginBottom = 0; l.style.whiteSpace = WhiteSpace.NoWrap;
+        return l;
+    }
+
+    // Label kapital kecil: 10 px, jarak huruf lebar (hierarki lewat bentuk, bukan ukuran acak)
+    static Label Cap(string t, Color? color = null)
+    {
+        var l = L(t.ToUpperInvariant(), 10f, true, color ?? cMuted);
+        l.style.letterSpacing = 1.2f; l.style.marginBottom = 0; l.style.whiteSpace = WhiteSpace.NoWrap;
         return l;
     }
 
@@ -1969,9 +1991,10 @@ public class AppUI : MonoBehaviour
 
     static Label Cell(string t, float w, bool header = false, Color? col = null, bool bold = false)
     {
-        var l = L(t, header ? 11f : 12f, header || bold, col ?? (header ? cMuted : cWhite));   // header 11 px abu (kontras >= 4,5:1)
+        var l = L(t, header ? 10f : 12f, header || bold, col ?? (header ? cMuted : cWhite));   // header 11 px abu (kontras >= 4,5:1)
         l.style.width = w; l.style.marginBottom = 0;
-        l.style.marginLeft = 2; l.style.marginRight = 2;
+        l.style.marginLeft = 0; l.style.marginRight = 0;
+        if (header) l.style.letterSpacing = 1.2f;
         l.style.unityTextAlign = TextAnchor.MiddleLeft;
         return l;
     }
@@ -1980,10 +2003,9 @@ public class AppUI : MonoBehaviour
     {
         var box = new VisualElement();
         box.style.flexGrow = 1;
-        var v = L(val, 38, false, col);
-        v.style.marginBottom = -2;
-        var s = L(sub, 10, false, cMuted);
-        s.style.marginBottom = 0;
+        var v = Num(val, 34, col);
+        v.style.marginBottom = 2;
+        var s = Cap(sub);
         box.Add(v); box.Add(s);
         parent.Add(box);
         return v;
