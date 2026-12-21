@@ -143,6 +143,12 @@ public class AppUI : MonoBehaviour
     {
         doc = GetComponent<UIDocument>();
         EnsureEventSystem();
+        // Sisa template XRI: tap layar memunculkan kubus. ARCons tidak butuh; matikan spawner + pemicu tap.
+        foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            string tn = mb.GetType().Name;
+            if (tn == "ObjectSpawner" || tn == "ARInteractorSpawnTrigger" || tn == "ARTemplateMenuManager") mb.enabled = false;
+        }
 
         isPortrait = Screen.height > Screen.width;
         ApplyPanelResolution();
