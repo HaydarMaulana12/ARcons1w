@@ -60,7 +60,6 @@ public class MarkerPreview : MonoBehaviour
         if (big < 1e-4f) return;
         float k = FootprintM / big;
         g.transform.localScale = Vector3.one * k;
-        g.transform.position += Vector3.up * 0f + (g.transform.parent.position - new Vector3(b.center.x, b.min.y, b.center.z) * 0f);
         // pusatkan di marker: geser selisih pusat bounds (xz) dan dasar (y)
         rs = g.GetComponentsInChildren<Renderer>();
         b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
