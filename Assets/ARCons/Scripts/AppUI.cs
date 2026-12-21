@@ -1505,6 +1505,7 @@ public class AppUI : MonoBehaviour
         if (arSession != null && !arSession.enabled) arSession.enabled = true;
         if (localizer == null) return;
 
+        MarkerPreview.Ensure(buildingModelPrefab);
         localizer.drawIMGUI = false;
         localizer.goodMm = cur.toleranceMm;
         localizer.warnMm = cur.toleranceMm * warnFactor;
