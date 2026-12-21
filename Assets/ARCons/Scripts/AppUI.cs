@@ -1107,7 +1107,8 @@ public class AppUI : MonoBehaviour
         c0.Add(Space(10));
 
         var summary = L("", 15, true, cWhite);
-        var reason = L("", 10.5f, false, cMuted);
+        var reason = L("", 12, true, cOrange); reason.style.marginTop = 4;
+        var toDesign = RectBtn("Isi Ta di Desain", () => Show(Page.Design), Color.clear, cWhite, cBorderHi, -1, 44); toDesign.style.marginTop = 8; toDesign.style.alignSelf = Align.FlexStart;
         var track = new VisualElement();
         track.style.height = 3; track.style.backgroundColor = cTrack; Radius(track, 2);
         track.style.marginTop = 8; track.style.marginBottom = 8;
@@ -1115,7 +1116,7 @@ public class AppUI : MonoBehaviour
         fill.style.height = 3; fill.style.width = Length.Percent(0); Radius(fill, 3);
         track.Add(fill);
 
-        c0.Add(summary); c0.Add(track); c0.Add(reason);
+        c0.Add(summary); c0.Add(track); c0.Add(reason); c0.Add(toDesign);
         if (cur.published)
         {
             var pubInfo = L("Dipublish " + cur.updatedAt, 10, false, cDim);
@@ -1249,6 +1250,7 @@ public class AppUI : MonoBehaviour
 
             reason.text = string.Join("\n", reasons);
             reason.style.display = reasons.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+            toDesign.style.display = string.IsNullOrWhiteSpace(cur.toleranceSource) ? DisplayStyle.Flex : DisplayStyle.None;
             SetEnabled(publish, reasons.Count == 0);
         };
         RefreshCalib();
