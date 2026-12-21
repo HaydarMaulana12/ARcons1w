@@ -126,9 +126,23 @@ public class AppUI : MonoBehaviour
     float nextViewerTick;
 
     // ================================================================= siklus hidup
+    // Sentuhan HP: project memakai Input System saja, EventSystem di scene nonaktif (modul lama).
+    // Tanpa EventSystem aktif + InputSystemUIInputModule, UI Toolkit tidak menerima tap di Android.
+    static void EnsureEventSystem()
+    {
+        var es = UnityEngine.EventSystems.EventSystem.current ?? FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>();
+        if (es == null) es = new GameObject("EventSystem").AddComponent<UnityEngine.EventSystems.EventSystem>();
+        es.gameObject.SetActive(true);
+        foreach (var m in es.GetComponents<UnityEngine.EventSystems.BaseInputModule>())
+            if (!(m is UnityEngine.InputSystem.UI.InputSystemUIInputModule)) Destroy(m);
+        var mod = es.GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+        if (mod == null) { mod = es.gameObject.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>(); mod.AssignDefaultActions(); }
+    }
+
     void Start()
     {
         doc = GetComponent<UIDocument>();
+        EnsureEventSystem();
 
         isPortrait = Screen.height > Screen.width;
         ApplyPanelResolution();
