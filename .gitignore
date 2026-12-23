@@ -19,3 +19,9 @@ arcons_check.*
 # rahasia
 *.keystore
 *.jks
+# hasil sementara & arsip lokal
+/_Arsip/
+/UI_Export/
+/.utmp/
+/Assets/_Recovery/
+/Assets/_Recovery.meta
