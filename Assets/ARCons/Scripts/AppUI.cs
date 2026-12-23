@@ -2122,12 +2122,24 @@ public class AppUI : MonoBehaviour
         c.style.left = at.x - r; c.style.top = at.y - r;
         Radius(c, r); c.style.backgroundColor = ink;
         c.style.scale = new Scale(new Vector3(0.1f, 0.1f, 1f));
-        e.Add(c);
+        // Tombol berteks tidak boleh diberi anak: UI Toolkit berhenti mengukur teksnya dan tombol menciut.
+        // Riaknya ditaruh di bingkai terpisah tepat di atas tombol.
+        VisualElement host = c;
+        if (e is TextElement te && !string.IsNullOrEmpty(te.text) && e.parent != null)
+        {
+            host = new VisualElement { pickingMode = PickingMode.Ignore };
+            host.style.position = Position.Absolute; host.style.overflow = Overflow.Hidden;
+            host.style.left = e.layout.x; host.style.top = e.layout.y; host.style.width = w; host.style.height = h;
+            host.style.borderTopLeftRadius = e.style.borderTopLeftRadius; host.style.borderTopRightRadius = e.style.borderTopRightRadius;
+            host.style.borderBottomLeftRadius = e.style.borderBottomLeftRadius; host.style.borderBottomRightRadius = e.style.borderBottomRightRadius;
+            host.Add(c); e.parent.Add(host);
+        }
+        else e.Add(c);
         Tween(c, 0.42f, k =>
         {
             float s = 0.1f + 0.9f * k;
             c.style.scale = new Scale(new Vector3(s, s, 1f)); c.style.opacity = 1f - k * k;
-            if (k >= 1f) c.RemoveFromHierarchy();
+            if (k >= 1f) host.RemoveFromHierarchy();
         });
     }
 
